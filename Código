@@ -1,0 +1,58 @@
+// Vaso orgânico corrigido 
+// Unidade em mm
+
+altura = 200;     
+raio_max = 60;
+raio_base = 45;
+raio_gargalo = 18;
+espessura = 2.4;
+
+// Perfil externo (mesmo formato)
+module perfil_externo() {
+    polygon(points=[
+        [0,0],
+        [raio_base,0],
+
+        [raio_max*0.7, altura*0.25],
+        [raio_max, altura*0.5],
+        [raio_max*0.85, altura*0.65],
+        [raio_max*0.5, altura*0.8],
+
+        [raio_gargalo, altura],
+        [0, altura]
+    ]);
+}
+
+// Perfil interno
+module perfil_interno() {
+    polygon(points=[
+        [0,espessura],
+        [raio_base-espessura,espessura],
+
+        [raio_max*0.7-espessura, altura*0.25],
+        [raio_max-espessura, altura*0.5],
+        [raio_max*0.85-espessura, altura*0.65],
+        [raio_max*0.5-espessura, altura*0.8],
+
+        [raio_gargalo-espessura, altura-espessura],
+        [0, altura-espessura]
+    ]);
+}
+
+// Corpo
+difference() {
+
+    rotate_extrude($fn=300)
+        perfil_externo();
+
+    rotate_extrude($fn=300)
+        perfil_interno();
+
+    // abertura inferior
+    translate([0,0,-15])
+        cylinder(h=30, r=raio_base+2, $fn=200);
+
+    // abertura superior
+    translate([0,0,altura-15])
+        cylinder(h=30, r=raio_gargalo+2, $fn=200);
+}
